@@ -70,6 +70,12 @@ The left half is the keyboard's "brain": it reads the right half's key presses w
 4. To go back to Bluetooth later: Thumb, B, then **L R4C6** (B) again.
 5. Edit keys and save. Note that Studio edits are stored on the keyboard and override `config/cirrus.keymap` until you choose "Restore Stock Settings" in Studio.
 
+### Kaitlin's Cirrus
+Kaitlin's keyboard uses the same firmware with her own keymap, `config/kaitlin.keymap`
+(started as a copy of `cirrus.keymap`), and its own Bluetooth name, "Cirrus K".
+From the same Artifacts zip, flash `kaitlin_left_studio.uf2` onto her left half and the
+normal right-half file onto her right half. Her personal tweaks go through ZMK Studio, exactly as above.
+
 ### Status light (Cirrus left PCB)
 A small side light on the left half's inner edge. Most important first:
 1. **Short signals** (queued, never cut each other off): blue blinks when switching Bluetooth profile
