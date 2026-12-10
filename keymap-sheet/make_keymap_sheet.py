@@ -22,6 +22,11 @@ PAGES = [
      ("layer_lock", "Layer Lock",
       "TAP the Thumb key, then press ONE key below. It does that one thing and Layer Lock ends. "
       "Gray keys just type normally.")],
+    [("gaming", "Gaming mode",
+      "Turn on: tap Thumb, then G (status light red). The left block moves one key right. Gray keys type like Base. "
+      "Turn off: hold Thumb + the G spot (shown on Game Fn), or Go home."),
+     ("game_fn", "Game Fn (in gaming mode)",
+      "HOLD Thumb while in gaming mode. Left hand only, so the right hand stays on the mouse.")],
     [("num_pad", "Numpad", "HOLD Thumb or Num. To keep it on: tap Num (or Layer Lock, then Num). Go home turns it off."),
      ("arrows_media", "Nav / Media", "HOLD Nav. To keep it on: tap Nav (or Layer Lock, then Nav). Go home turns it off.")],
     [("system", "System",
@@ -30,9 +35,9 @@ PAGES = [
 
 # Colors per layer (same as the status light)
 LAYER_COLOR = {"NUMPAD": "#bfe8b5", "NAV": "#ffe58a", "SYS": "#a9e3ee", "LOCK": "#f3b6e7",
-               "WORD": "#ffc994", "CC_TEST": "#d8c4f5"}
+               "WORD": "#ffc994", "CC_TEST": "#d8c4f5", "GAME": "#f7a3a3", "GAME_FN": "#f7a3a3"}
 LAYER_NAME = {"NUMPAD": "Numpad", "NAV": "Nav", "SYS": "System", "LOCK": "Layer Lock",
-              "WORD": "Word-delete", "CC_TEST": "HID Test"}
+              "WORD": "Word-delete", "CC_TEST": "HID Test", "GAME": "Gaming", "GAME_FN": "Game Fn"}
 
 # ---------------------------------------------------------------- key names
 KEY_NAMES = {
@@ -92,6 +97,8 @@ def label(binding):
         if args[0] == "BT_CLR": return L("Forget", "this device", "warn")
     if b == "&sys_out": return L({"OUT_USB": "Use USB", "OUT_BLE": "Use BT"}.get(args[0], args[0]))
     if b == "&sys_unlock": return L("Studio", "unlock")
+    if b == "&mo" and args[0] == "GAME_FN": return L("Thumb", "hold: Game Fn\n(instant)", "", LAYER_COLOR["GAME_FN"])
+    if b == "&tog" and args[0] == "GAME": return L("Leave", "gaming mode", "", LAYER_COLOR["GAME"])
     if b in ("&mo", "&tog", "&sl"): return L(LAYER_NAME.get(args[0], args[0]), b[1:], "", LAYER_COLOR.get(args[0]))
     return L(binding.lstrip("&"))
 
@@ -166,6 +173,8 @@ def layer_svg(binds, base, pos, held=()):
 
 def held_keys(name, base):
     """keys you hold to reach a layer: show them as HELD on that layer"""
+    if name == "game_fn":                   # the left-thumb key, held
+        return {i for i, b in enumerate(base) if b.split()[0] == "&layer_mo_sticky"}
     target = {"num_pad": "NUMPAD", "arrows_media": "NAV"}.get(name)
     if not target: return set()
     return {i for i, b in enumerate(base)
@@ -193,7 +202,7 @@ NOTES = """
 <div><h3>Key colors</h3><div class="legend">
 <span style="background:#f3b6e7">Layer Lock</span><span style="background:#bfe8b5">Numpad</span>
 <span style="background:#ffe58a">Nav</span><span style="background:#a9e3ee">System</span>
-<span style="background:#ffc994">Word-delete</span><span style="background:#f1f2f4;color:#a3a8b0">gray = types like Base</span>
+<span style="background:#ffc994">Word-delete</span><span style="background:#f7a3a3">Gaming</span><span style="background:#f1f2f4;color:#a3a8b0">gray = types like Base</span>
 <span style="background:#e4e6e9">blank = off</span><span style="background:#fde2e2;border-color:#d9534f">red = careful</span>
 </div>The status light uses the same colors (white = Caps Lock).</div>
 <div><h3>Word-delete mode</h3>Turn on/off: tap <b>Thumb</b>, then <b>Backspace</b>.<br>
@@ -210,6 +219,12 @@ Devices 1-5 and "Forget": System layer. The status light blinks blue: 1 blink = 
 </div>
 """
 
+def under(name, layers):
+    """what a see-through key on this layer falls to: Base, or Gaming-over-Base for Game Fn"""
+    base = layers["default_layer"]
+    if name != "game_fn": return base
+    return [b if g == "&trans" else g for g, b in zip(layers["gaming"], base)]
+
 def main():
     layers = read_layers(); pos = read_positions()
     base = layers["default_layer"]
@@ -220,10 +235,11 @@ def main():
         parts = []
         for name, title, how in page:
             color = {"layer_lock": LAYER_COLOR["LOCK"], "num_pad": LAYER_COLOR["NUMPAD"],
-                     "arrows_media": LAYER_COLOR["NAV"], "system": LAYER_COLOR["SYS"]}.get(name, "#ffffff")
+                     "arrows_media": LAYER_COLOR["NAV"], "system": LAYER_COLOR["SYS"],
+                     "gaming": LAYER_COLOR["GAME"], "game_fn": LAYER_COLOR["GAME_FN"]}.get(name, "#ffffff")
             parts.append(f'<div class="layer"><h2><span class="chip" style="background:{color}"></span>'
                          f'{html.escape(title)}</h2><p class="how">{html.escape(how)}</p>'
-                         f'{layer_svg(layers[name], base, pos, held_keys(name, base))}</div>')
+                         f'{layer_svg(layers[name], under(name, layers), pos, held_keys(name, base))}</div>')
         if len(page) == 1: parts.append(NOTES)
         pages.append('<div class="page">' + "\n".join(parts) + "</div>")
     doc = ('<!doctype html><html><head><meta charset="utf-8"><title>Cirrus keymap</title>'
