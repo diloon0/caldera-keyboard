@@ -23,8 +23,8 @@ PAGES = [
       "TAP the Thumb key, then press ONE key below. It does that one thing and Layer Lock ends. "
       "Gray keys just type normally.")],
     [("gaming", "Gaming mode",
-      "Turn on: tap Thumb, then G (status light red). Gray keys type like Base. "
-      "Turn off: hold Thumb + G, or Go home."),
+      "Turn on: tap Thumb, then G (status light red). The left block moves one key right. Gray keys type like Base. "
+      "Turn off: hold Thumb + the G spot (shown on Game Fn), or Go home."),
      ("game_fn", "Game Fn (in gaming mode)",
       "HOLD Thumb while in gaming mode. Left hand only, so the right hand stays on the mouse.")],
     [("num_pad", "Numpad", "HOLD Thumb or Num. To keep it on: tap Num (or Layer Lock, then Num). Go home turns it off."),
