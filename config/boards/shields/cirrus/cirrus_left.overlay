@@ -72,6 +72,8 @@
             0x8000FF    // 5 HID Test:        purple
             0xFF00FF    // 6 Layer Lock:      magenta
             0           // 7 Nav + Word:      (shows Nav's yellow)
+            0xFF0000    // 8 Gaming:          red
+            0xFF0000    // 9 Game Fn:         red
         >;
         below-caps-layers = <1>;            // Word-delete ranks below Caps Lock
         caps-lock-color = <0xFFFFFF>;       // white

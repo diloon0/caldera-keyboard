@@ -15,6 +15,8 @@
 #define CC_TEST   5
 #define LOCK      6
 #define NAV_WORD  7   // turns on automatically when Nav + Word are both on
+#define GAME      8   // gaming mode (toggled on/off with Layer Lock, then G; Go home turns it off)
+#define GAME_FN   9   // hold the left-thumb key while in gaming mode: 6-0 and F1-F12 on the left hand
 
 // Numpad digit that types a normal digit, but a KEYPAD digit while Alt is held, so Windows
 // Alt codes work (hold Alt, type e.g. 0176, let go of Alt: °). Alt stays held (keep-mods).
@@ -46,7 +48,7 @@
                 <&kp LEFT_ALT>;
         };
 
-        // "Go home": turn off every locked layer and return to normal typing,
+        // "Go home": turn off every locked layer (gaming mode too) and return to normal typing,
         // but leave word-delete mode as it was.
         go_home: go_home {
             display-name = "Go Home";
@@ -54,7 +56,7 @@
             #binding-cells = <0>;
             wait-ms = <0>;
             tap-ms = <0>;
-            bindings = <&macro_tap &tog_off NUMPAD &tog_off NAV &tog_off SYS &tog_off CC_TEST &tog_off LOCK>;
+            bindings = <&macro_tap &tog_off NUMPAD &tog_off NAV &tog_off SYS &tog_off CC_TEST &tog_off LOCK &tog_off GAME>;
         };
 
         // ---- Layer Lock actions ----
@@ -299,7 +301,7 @@
         // Reached by tapping the left-thumb key (next to left space): applies to the NEXT key only,
         // and every action here ends Layer Lock immediately.
         //   Backspace = word-delete mode on/off    Tab = switch Bluetooth device 1 <-> 2
-        //   Q = HID Test    B = System (one action)
+        //   Q = HID Test    B = System (one action)    G = gaming mode on/off
         //   Nav / Numpad keys (right of right space) = lock that layer on
         // Any other key types normally.
         layer_lock {
@@ -307,7 +309,7 @@
             bindings = <
 &trans         &trans             &trans  &trans  &trans  &trans        &trans  &trans             &trans                &trans  &trans  &lock_tog WORD
 &lock_bt_tog   &lock_tog CC_TEST  &trans  &trans  &trans  &trans        &trans  &trans             &trans                &trans  &trans  &trans
-&trans         &trans             &trans  &trans  &trans  &trans        &trans  &trans             &trans                &trans  &trans  &trans
+&trans         &trans             &trans  &trans  &trans  &lock_tog GAME  &trans  &trans         &trans                &trans  &trans  &trans
 &trans         &trans             &trans  &trans  &trans  &lock_sys     &trans  &trans             &trans                &trans  &trans  &trans
 &trans         &trans             &trans  &trans  &trans  &trans        &trans  &lock_tog NAV      &lock_tog NUMPAD      &trans  &trans  &trans
             >;
@@ -323,6 +325,37 @@
 &trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans
 &trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans
 &trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans
+            >;
+        };
+
+        // GAMING MODE. Turn on: tap the left-thumb key (Layer Lock), then G.
+        // Turn off: hold the left-thumb key and press G, or press Go home.
+        // Everything not listed types exactly like Base (WASD, Shift, Ctrl, Space, 1-5 ...).
+        //   Win key = does nothing (no Start menu popping up mid-game)
+        //   Left-thumb key = hold for Game Fn, INSTANTLY (no 200 ms tap/hold wait like normal)
+        // Nav (right thumb) still works as usual. Sits above every other layer.
+        gaming {
+            display-name = "Gaming";
+            bindings = <
+&trans  &trans  &trans  &trans  &trans        &trans    &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &trans  &trans  &trans        &trans    &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &trans  &trans  &trans        &trans    &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &trans  &trans  &trans        &trans    &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans  &none   &trans  &mo GAME_FN   &trans    &trans  &trans  &trans  &trans  &trans  &trans
+            >;
+        };
+
+        // Hold the left-thumb key while in gaming mode. Left hand only, so the right hand stays on the mouse.
+        //   1-5 = 6-0     Q-T = F1-F5     A-F = F6-F9     Z X C = F10 F11 F12
+        //   Esc = ` (game console)     Tab = Enter (open chat)     G = leave gaming mode
+        game_fn {
+            display-name = "Game Fn";
+            bindings = <
+&kp GRAVE  &kp N6   &kp N7   &kp N8  &kp N9  &kp N0     &trans  &trans  &trans  &trans  &trans  &trans
+&kp RET    &kp F1   &kp F2   &kp F3  &kp F4  &kp F5     &trans  &trans  &trans  &trans  &trans  &trans
+&trans     &kp F6   &kp F7   &kp F8  &kp F9  &tog GAME  &trans  &trans  &trans  &trans  &trans  &trans
+&trans     &kp F10  &kp F11  &kp F12 &trans  &trans     &trans  &trans  &trans  &trans  &trans  &trans
+&trans     &trans   &trans   &trans  &trans  &trans     &trans  &trans  &trans  &trans  &trans  &trans
             >;
         };
 
